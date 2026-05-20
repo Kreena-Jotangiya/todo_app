@@ -3,9 +3,7 @@ import '../../domain/repositories/task_repository.dart';
 import '../datasource/task_remote_datasource.dart';
 import '../models/task_model.dart';
 
-class TaskRepositoryImpl
-    implements TaskRepository {
-
+class TaskRepositoryImpl implements TaskRepository {
   final TaskRemoteDataSource remoteDataSource;
 
   TaskRepositoryImpl({
@@ -26,10 +24,11 @@ class TaskRepositoryImpl
       createdAt: task.createdAt,
       listId: task.listId,
       userId: task.userId,
+      priority: task.priority,
+      progress: task.progress,
     );
 
-    await remoteDataSource
-        .addTask(
+    await remoteDataSource.addTask(
       taskModel,
     );
   }
@@ -40,8 +39,7 @@ class TaskRepositoryImpl
       String listId,
       ) async {
 
-    return await remoteDataSource
-        .getTasks(
+    return await remoteDataSource.getTasks(
       listId,
     );
   }
@@ -60,10 +58,11 @@ class TaskRepositoryImpl
       createdAt: task.createdAt,
       listId: task.listId,
       userId: task.userId,
+      priority: task.priority,
+      progress: task.progress,
     );
 
-    await remoteDataSource
-        .updateTask(
+    await remoteDataSource.updateTask(
       taskModel,
     );
   }
@@ -73,8 +72,7 @@ class TaskRepositoryImpl
       String taskId,
       ) async {
 
-    await remoteDataSource
-        .deleteTask(
+    await remoteDataSource.deleteTask(
       taskId,
     );
   }

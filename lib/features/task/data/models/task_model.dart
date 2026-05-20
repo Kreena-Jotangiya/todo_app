@@ -12,6 +12,8 @@ class TaskModel extends TaskEntity {
     required super.createdAt,
     required super.listId,
     required super.userId,
+    required super.priority,
+    required super.progress,
   });
 
   factory TaskModel.fromJson(
@@ -22,20 +24,13 @@ class TaskModel extends TaskEntity {
 
       id: json['id'],
       title: json['title'],
-      description:
-      json['description'],
-      isCompleted:
-      json['isCompleted'],
-      createdAt:
-      (json['createdAt']
-      as Timestamp)
-          .toDate(),
-
-      listId:
-      json['listId'],
-
-      userId:
-      json['userId'],
+      description: json['description'],
+      isCompleted: json['isCompleted'],
+      createdAt: (json['createdAt'] as Timestamp).toDate(),
+      listId: json['listId'],
+      userId: json['userId'],
+      priority: json['priority'] ?? "Medium",
+      progress: (json['progress'] ?? 0).toDouble(),
 
     );
 
@@ -51,6 +46,8 @@ class TaskModel extends TaskEntity {
       'createdAt': createdAt,
       'listId': listId,
       'userId': userId,
+      'priority': priority,
+      'progress': progress,
     };
   }
 }

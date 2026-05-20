@@ -1,17 +1,18 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../../../core/constants/app_colors.dart'
+as backgroundColor;
+
+import '../../../../core/widgets/common_widgets.dart';
 import '../../../list/domain/entities/todo_list_entity.dart';
-
 import '../../domain/entities/task_entity.dart';
-
 import '../bloc/task_bloc.dart';
 import '../bloc/task_event.dart';
 import '../bloc/task_state.dart';
 
 class TaskScreen extends StatefulWidget {
-
   final TodoListEntity todoList;
 
   const TaskScreen({
@@ -21,380 +22,541 @@ class TaskScreen extends StatefulWidget {
 
   @override
   State<TaskScreen> createState() => _TaskScreenState();
-
 }
 
-class _TaskScreenState
-    extends State<TaskScreen> {
+class _TaskScreenState extends State<TaskScreen> {
 
   final titleController = TextEditingController();
   final descriptionController = TextEditingController();
+  final FocusNode titleFocusNode = FocusNode();
+  String selectedPriority = "Low";
+  double progressValue = 0;
 
   @override
   void initState() {
-
     super.initState();
-    context.read<TaskBloc>().add(
 
+    context.read<TaskBloc>().add(
       GetTasksEvent(
         widget.todoList.id,
       ),
     );
   }
 
+  @override
+  void dispose() {
+    titleController.dispose();
+    descriptionController.dispose();
+    titleFocusNode.dispose();
+    super.dispose();
+  }
+
   void showAddTaskDialog() {
+    titleController.clear();
+    descriptionController.clear();
+    selectedPriority = "Low";
+    progressValue = 0;
+
     showDialog(
       context: context,
       builder: (_) {
-        return AlertDialog(
-          title: const Text(
-            "Add Task",
-          ),
+        Future.delayed(
+          const Duration(
+              milliseconds: 100),
+              () {
+            titleFocusNode.requestFocus();
+          },
+        );
 
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize:
-              MainAxisSize.min,
-              children: [
+        return StatefulBuilder(
+          builder: (
+              context,
+              setState,
+              ) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
 
-                TextField(
+              title: const Text(
+                "Add New Task",
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
 
-                  controller: titleController,
-                  decoration: const InputDecoration(
-                    hintText: "Task Title",
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CustomTextField(
+                      controller: titleController,
+                      focusNode: titleFocusNode,
+                      hintText: "Task Title",
+                      prefixIcon: Icons.task_alt,
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    CustomTextField(
+                      controller: descriptionController,
+                      hintText: "Task Description",
+                      prefixIcon: Icons.notes, maxLines: 4),
+
+                    const SizedBox(height: 20),
+
+                    DropdownButtonFormField<
+                        String>(
+                      value:
+                      selectedPriority,
+                      decoration: InputDecoration(
+                        labelText: "Priority",
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      items: ["Low", "Medium", "High"]
+                          .map(
+                            (priority) =>
+                            DropdownMenuItem(
+                              value: priority,
+                              child: Text(priority),
+                            ),
+                      )
+                          .toList(),
+                      onChanged:
+                          (value) {
+                        setState(() {
+                          selectedPriority = value!;
+                        });
+                      },
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Progress : ${progressValue.toInt()}%",
+                        ),
+
+                        Slider(
+                          value: progressValue,
+                          min: 0,
+                          max: 100,
+                          divisions: 10,
+                          activeColor: backgroundColor.AppColors.primaryButton,
+                          label: "${progressValue.toInt()}%",
+                          onChanged:
+                              (value) {
+                            setState(() {
+                              progressValue = value;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(
+                      context,
+                    );
+                  },
+                  child: const Text("Cancel",
                   ),
-
                 ),
 
-                const SizedBox(
-                  height: 15,
-                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: backgroundColor.AppColors
+                        .primaryButton,
+                  ),
+                  onPressed: () {
+                    if (titleController
+                        .text
+                        .trim()
+                        .isEmpty) {
+                      CustomSnackbar.show(
+                        context,
+                        "Task title required",
+                      );
+                      return;
+                    }
 
-                TextField(
-                  controller: descriptionController,
-                  decoration: const InputDecoration(
-                    hintText: "Task Description",
+                    final task = TaskEntity(
+                      id: DateTime.now()
+                          .millisecondsSinceEpoch
+                          .toString(),
+                      title: titleController
+                          .text
+                          .trim(),
+                      description: descriptionController.text.trim(),
+                      isCompleted: false,
+                      createdAt: DateTime.now(),
+                      listId: widget.todoList.id,
+                      userId: FirebaseAuth.instance.currentUser!.uid,
+                      priority: selectedPriority,
+                      progress: progressValue,
+                    );
+
+                    context
+                        .read<TaskBloc>()
+                        .add(
+                      AddTaskEvent(
+                        task,
+                      ),
+                    );
+
+                    Navigator.pop(
+                      context,
+                    );
+                  },
+                  child: const Text(
+                    "Add",
+                    style: TextStyle(
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],
-            ),
-          ),
-
-          actions: [
-
-            TextButton(
-
-              onPressed: () {
-                Navigator.pop(
-                  context,
-                );
-
-              },
-
-              child: const Text(
-                "Cancel",
-              ),
-            ),
-
-            ElevatedButton(
-              onPressed: () {
-                if (titleController
-                    .text
-                    .trim()
-                    .isEmpty) {
-                  ScaffoldMessenger.of(
-                      context)
-                      .showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        "Task title required",
-                      ),
-                    ),
-                  );
-
-                  return;
-                }
-                final task = TaskEntity(
-
-                  id: DateTime.now().millisecondsSinceEpoch.toString(),
-                  title: titleController.text.trim(),
-                  description: descriptionController.text.trim(),
-
-                  isCompleted: false,
-
-                  createdAt: DateTime.now(),
-                  listId: widget.todoList.id,
-                  userId: FirebaseAuth.instance.currentUser!.uid,
-                );
-
-                context
-                    .read<TaskBloc>()
-                    .add(
-
-                  AddTaskEvent(
-                    task,
-                  ),
-
-                );
-
-                titleController.clear();
-
-                descriptionController
-                    .clear();
-
-                Navigator.pop(
-                  context,
-                );
-
-              },
-
-              child: const Text(
-                "Add",
-              ),
-
-            ),
-
-          ],
+            );
+          },
         );
-
       },
-
     );
-
   }
 
   void showEditTaskDialog(
-      TaskEntity task,
-      ) {
+      TaskEntity task) {
+    titleController.text =
+        task.title;
 
-    titleController.text = task.title;
-    descriptionController.text = task.description;
+    descriptionController.text =
+        task.description;
+
+    selectedPriority =
+        task.priority;
+
+    progressValue =
+        task.progress.toDouble();
 
     showDialog(
       context: context,
       builder: (_) {
-        return AlertDialog(
-          title: const Text(
-            "Edit Task",
-          ),
+        return StatefulBuilder(
+          builder: (
+              context,
+              setState,
+              ) {
+            return AlertDialog(
+              shape:
+              RoundedRectangleBorder(
+                borderRadius:
+                BorderRadius.circular(
+                  24,
+                ),
+              ),
 
-          content: SingleChildScrollView(
-            child: Column(
+              title: const Text(
+                "Edit Task",
+                style: TextStyle(
+                  fontWeight:
+                  FontWeight.bold,
+                ),
+              ),
 
-              mainAxisSize: MainAxisSize.min,
+              content:
+              SingleChildScrollView(
+                child: Column(
+                  mainAxisSize:
+                  MainAxisSize.min,
+                  children: [
+                    CustomTextField(
+                      controller:
+                      titleController,
+                      hintText:
+                      "Task Title",
+                    ),
 
-              children: [
+                    const SizedBox(
+                      height: 16,
+                    ),
 
-                TextField(
+                    CustomTextField(
+                      controller:
+                      descriptionController,
+                      hintText:
+                      "Task Description",
+                      maxLines: 4,
+                    ),
 
-                  controller: titleController,
-                  decoration: const InputDecoration(
-                    hintText:
-                    "Task Title",
+                    const SizedBox(
+                      height: 20,
+                    ),
+
+                    DropdownButtonFormField<
+                        String>(
+                      value:
+                      selectedPriority,
+                      decoration:
+                      InputDecoration(
+                        labelText:
+                        "Priority",
+                        border:
+                        OutlineInputBorder(
+                          borderRadius:
+                          BorderRadius
+                              .circular(
+                            16,
+                          ),
+                        ),
+                      ),
+                      items: [
+                        "Low",
+                        "Medium",
+                        "High",
+                      ]
+                          .map(
+                            (priority) =>
+                            DropdownMenuItem(
+                              value:
+                              priority,
+                              child:
+                              Text(
+                                priority,
+                              ),
+                            ),
+                      )
+                          .toList(),
+                      onChanged:
+                          (value) {
+                        setState(() {
+                          selectedPriority =
+                          value!;
+                        });
+                      },
+                    ),
+
+                    const SizedBox(
+                      height: 20,
+                    ),
+
+                    Column(
+                      crossAxisAlignment:
+                      CrossAxisAlignment
+                          .start,
+                      children: [
+                        Text(
+                          "Progress : ${progressValue.toInt()}%",
+                        ),
+
+                        Slider(
+                          value:
+                          progressValue,
+                          min: 0,
+                          max: 100,
+                          divisions: 10,
+                          activeColor:
+                          backgroundColor
+                              .AppColors
+                              .primaryButton,
+                          label:
+                          "${progressValue.toInt()}%",
+                          onChanged:
+                              (value) {
+                            setState(() {
+                              progressValue =
+                                  value;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(
+                      context,
+                    );
+                  },
+                  child: const Text(
+                    "Cancel",
                   ),
-
                 ),
 
-                const SizedBox(
-                  height: 15,
-                ),
+                ElevatedButton(
+                  style:
+                  ElevatedButton
+                      .styleFrom(
+                    backgroundColor:
+                    backgroundColor
+                        .AppColors
+                        .primaryButton,
+                  ),
+                  onPressed: () {
+                    final updatedTask =
+                    TaskEntity(
+                      id: task.id,
+                      title:
+                      titleController
+                          .text
+                          .trim(),
+                      description:
+                      descriptionController
+                          .text
+                          .trim(),
+                      isCompleted:
+                      task
+                          .isCompleted,
+                      createdAt:
+                      task.createdAt,
+                      listId: task.listId,
+                      userId: task.userId,
+                      priority: selectedPriority,
+                      progress: progressValue,
+                    );
 
-                TextField(
-                  controller: descriptionController,
-                  decoration: const InputDecoration(
-                    hintText:
-                    "Task Description",
+                    context
+                        .read<TaskBloc>()
+                        .add(
+                      UpdateTaskEvent(
+                        updatedTask,
+                      ),
+                    );
+
+                    Navigator.pop(
+                      context,
+                    );
+                  },
+                  child: const Text(
+                    "Save",
+                    style: TextStyle(
+                      color:
+                      Colors.white,
+                    ),
                   ),
                 ),
               ],
-            ),
-          ),
-
-          actions: [
-
-            TextButton(
-              onPressed: () {
-                Navigator.pop(
-                  context,
-                );
-              },
-
-              child: const Text(
-                "Cancel",
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-
-                if (titleController
-                    .text
-                    .trim()
-                    .isEmpty) {
-
-                  ScaffoldMessenger.of(
-                      context)
-                      .showSnackBar(
-
-                    const SnackBar(
-                      content: Text(
-                        "Task title required",
-                      ),
-                    ),
-
-                  );
-
-                  return;
-
-                }
-
-                final updatedTask =
-                TaskEntity(
-
-                  id: task.id,
-
-                  title:
-                  titleController
-                      .text
-                      .trim(),
-
-                  description:
-                  descriptionController
-                      .text
-                      .trim(),
-
-                  isCompleted:
-                  task.isCompleted,
-
-                  createdAt:
-                  task.createdAt,
-
-                  listId:
-                  task.listId,
-
-                  userId:
-                  task.userId,
-
-                );
-
-                context
-                    .read<TaskBloc>()
-                    .add(
-
-                  UpdateTaskEvent(
-                    updatedTask,
-                  ),
-
-                );
-
-                titleController.clear();
-
-                descriptionController
-                    .clear();
-
-                Navigator.pop(
-                  context,
-                );
-
-              },
-
-              child: const Text(
-                "Save",
-              ),
-
-            ),
-
-          ],
+            );
+          },
         );
-
       },
-
     );
-
   }
 
   @override
-  Widget build(BuildContext context) {
-
+  Widget build(
+      BuildContext context) {
     return Scaffold(
+      backgroundColor:
+      backgroundColor
+          .AppColors
+          .background,
 
       appBar: AppBar(
+        centerTitle: true,
+        backgroundColor:
+        backgroundColor
+            .AppColors
+            .background,
+        elevation: 0,
 
         title: Text(
           widget.todoList.title,
+          style: const TextStyle(
+            fontSize: 26,
+            fontWeight:
+            FontWeight.bold,
+            color: Colors.black,
+          ),
         ),
-
       ),
 
       floatingActionButton:
-      FloatingActionButton(
-
+      FloatingActionButton
+          .extended(
+        backgroundColor:
+        backgroundColor
+            .AppColors
+            .primaryButton,
         onPressed:
         showAddTaskDialog,
 
-        child: const Icon(
+        icon: const Icon(
           Icons.add,
+          color: Colors.white,
         ),
 
+        label: const Text(
+          "New Task",
+          style: TextStyle(
+            color: Colors.white,
+          ),
+        ),
       ),
 
       body: Padding(
-
         padding:
-        const EdgeInsets.all(
-          16,
-        ),
+        const EdgeInsets.all(20),
 
         child: BlocBuilder<
             TaskBloc,
             TaskState>(
-
-          builder: (
-              context,
-              state,
-              ) {
-
+          builder:
+              (context, state) {
             if (state
             is TaskLoading) {
-
-              return const Center(
-
-                child:
-                CircularProgressIndicator(),
-
-              );
-
+              return const CustomLoader();
             }
 
             if (state
             is TaskLoaded) {
-
-              if (state.tasks
+              if (state
+                  .tasks
                   .isEmpty) {
-
-                return const Center(
-
-                  child: Text(
-
-                    "No Tasks Found",
-
-                    style: TextStyle(
-
-                      fontSize: 22,
-
-                      fontWeight:
-                      FontWeight
-                          .bold,
-
+                return Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.task_outlined,
+                      size: 100,
+                      color: Colors
+                          .grey
+                          .shade400,
                     ),
 
-                  ),
+                    const SizedBox(height: 20),
 
+                    const Text(
+                      "No Tasks Yet",
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    Text("Create your first task",
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
                 );
-
               }
 
               return ListView.builder(
-
                 itemCount:
                 state.tasks.length,
 
@@ -403,146 +565,193 @@ class _TaskScreenState
                     context,
                     index,
                     ) {
-
                   final task =
                   state.tasks[
                   index];
 
-                  return Dismissible(
-
-                    key:
-                    ValueKey(
-                      task.id,
+                  return Container(
+                    margin:
+                    const EdgeInsets
+                        .only(
+                      bottom: 18,
                     ),
 
-                    background:
-                    Container(
-
-                      alignment:
-                      Alignment
-                          .centerRight,
-
-                      padding:
-                      const EdgeInsets
-                          .only(
-                        right: 20,
-                      ),
-
+                    decoration:
+                    BoxDecoration(
                       color:
-                      Colors.red,
+                      Colors.pink.shade50,
 
-                      child:
-                      const Icon(
+                      borderRadius: BorderRadius.circular(24),
 
-                        Icons.delete,
-
-                        color:
-                        Colors
-                            .white,
-
-                      ),
-
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors
+                              .black
+                              .withOpacity(
+                            0.05,
+                          ),
+                          blurRadius:
+                          10,
+                          offset:
+                          const Offset(
+                            0,
+                            4,
+                          ),
+                        ),
+                      ],
                     ),
 
-                    onDismissed:
-                        (_) {
-
-                      context
-                          .read<
-                          TaskBloc>()
-                          .add(
-
-                        DeleteTaskEvent(
-
-                          taskId:
-                          task.id,
-
-                          listId:
-                          task.listId,
-
-                        ),
-
-                      );
-
-                    },
-
-                    child: Card(
-
-                      margin:
+                    child: ListTile(
+                      contentPadding:
                       const EdgeInsets
-                          .only(
-                        bottom: 15,
+                          .symmetric(
+                        horizontal:
+                        20,
+                        vertical:
+                        12,
                       ),
 
-                      child:
-                      ListTile(
+                      onTap: () {
+                        showEditTaskDialog(
+                          task,
+                        );
+                      },
 
-                        onTap: () {
+                      leading: Checkbox(
 
-                          showEditTaskDialog(
-                            task,
+                        activeColor:
+                        backgroundColor
+                            .AppColors
+                            .primaryButton,
+
+                        value:
+                        task.isCompleted,
+
+                        onChanged: (
+                            value,
+                            ) {
+
+                          final updatedTask = TaskEntity(
+                            id: task.id,
+                            title: task.title,
+                            description: task.description,
+                            isCompleted: value ?? false,
+                            createdAt: task.createdAt,
+                            listId: task.listId,
+                            userId: task.userId,
+                            priority: task.priority,
+                            progress: (value ?? false)
+                                ? 100
+                                : 0,
                           );
 
+                          context
+                              .read<TaskBloc>()
+                              .add(
+
+                            UpdateTaskEvent(
+                              updatedTask,
+                            ),
+                          );
                         },
+                      ),
 
-                        leading:
-                        Checkbox(
+                      title: Text(
+                        task.title,
 
-                          value:
-                          task
-                              .isCompleted,
+                        style:
+                        const TextStyle(
+                          fontSize:
+                          18,
+                          fontWeight:
+                          FontWeight
+                              .bold,
+                        ),
+                      ),
 
-                          onChanged:
-                              (
-                              value,
-                              ) {
+                      subtitle:
+                      Column(
+                        crossAxisAlignment:
+                        CrossAxisAlignment
+                            .start,
 
-                            final updatedTask =
-                            TaskEntity(
+                        children: [
+                          const SizedBox(
+                            height: 6,
+                          ),
 
-                              id:
-                              task.id,
+                          Text(
+                            task.description
+                                .isEmpty
+                                ? "No Description"
+                                : task
+                                .description,
 
-                              title:
-                              task.title,
+                            maxLines:
+                            4,
 
-                              description:
-                              task.description,
+                            overflow:
+                            TextOverflow
+                                .ellipsis,
 
-                              isCompleted:
-                              value ??
-                                  false,
+                            style:
+                            TextStyle(
+                              color: Colors
+                                  .grey
+                                  .shade700,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
 
-                              createdAt:
-                              task.createdAt,
+                          Text(
+                            "Priority : ${task.priority}",
+                          ),
+                          const SizedBox(height: 6),
 
-                              listId:
-                              task.listId,
+                          LinearProgressIndicator(
+                            value: task
+                                .progress /
+                                100,
+                            minHeight: 8,
+                            borderRadius: BorderRadius.circular(20),
 
-                              userId:
-                              task.userId,
-                            );
+                            backgroundColor: Colors.grey
+                                .shade300,
 
-                            context
-                                .read<
-                                TaskBloc>()
-                                .add(
+                            color: backgroundColor
+                                .AppColors
+                                .primaryButton,
+                          ),
 
-                              UpdateTaskEvent(
-                                updatedTask,
+                          const SizedBox(height: 5),
+
+                          Text(
+                            "${task.progress}% Completed",
+                          ),
+                        ],
+                      ),
+
+                      trailing:
+                      PopupMenuButton(
+                        itemBuilder:
+                            (_) => [
+                          const PopupMenuItem(
+                            value: 'delete',
+                            child: Text("Delete"),
+                          ),
+                        ],
+
+                        onSelected:
+                            (value) {
+                          if (value == 'delete') {
+                            context.read<TaskBloc>().add(
+                              DeleteTaskEvent(
+                                taskId: task.id,
+                                listId: task.listId,
                               ),
                             );
-                          },
-                        ),
-                        title:
-                        Text(
-                          task.title,
-                        ),
-
-                        subtitle:
-                        Text(
-                          task.description,
-                        ),
+                          }
+                        },
                       ),
                     ),
                   );
@@ -553,12 +762,12 @@ class _TaskScreenState
             if (state
             is TaskError) {
               return Center(
-
                 child: Text(
                   state.message,
                 ),
               );
             }
+
             return const SizedBox();
           },
         ),

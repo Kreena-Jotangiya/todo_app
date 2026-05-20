@@ -35,7 +35,10 @@ class SignupEvent extends AuthEvent {
   List<Object?> get props => [
     email,
     password,
-    confirmpassword];
+    confirmpassword
+  ];
 }
 
 class LogoutEvent extends AuthEvent {}
+
+class GoogleLoginEvent extends AuthEvent {}

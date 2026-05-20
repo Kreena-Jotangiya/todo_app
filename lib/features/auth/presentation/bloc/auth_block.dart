@@ -22,6 +22,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     signupUseCase = SignupUseCase(repository);
     on<LoginEvent>(_onLogin);
     on<SignupEvent>(_onSignup);
+    on<GoogleLoginEvent>(_onGoogleLogin);
   }
 
   String? validateEmail(String email) {
@@ -49,7 +50,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   String? validateSignupPassword(String password) {
-    //
+    //uce 8+ more characters, upper letter, lower letter and  number must
     final passwordRegex = RegExp(r'^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,}$');
 
     if (password.isEmpty) {
@@ -137,12 +138,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           confirmPasswordError: confirmPasswordError,
         ),
       );
-
       return;
     }
 
     emit(AuthLoading());
-
     try {
       await signupUseCase(email: email, password: password);
 
@@ -155,6 +154,28 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     } catch (e) {
       emit(AuthFailure(e.toString()));
+    }
+  }
+
+  Future<void> _onGoogleLogin(
+      GoogleLoginEvent event,
+      Emitter<AuthState> emit,
+      ) async {
+
+    emit(AuthLoading());
+
+    try {
+      final GoogleAuthProvider googleProvider = GoogleAuthProvider();
+      await FirebaseAuth.instance.signInWithProvider(googleProvider);
+
+      emit(AuthSuccess());
+    } catch (e) {
+
+      emit(
+        AuthFailure(
+          e.toString(),
+        ),
+      );
     }
   }
 }

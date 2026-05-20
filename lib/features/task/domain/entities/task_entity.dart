@@ -9,6 +9,9 @@ class TaskEntity extends Equatable {
   final DateTime createdAt;
   final String listId;
   final String userId;
+  final String priority;
+  final double progress;
+
 
   const TaskEntity({
     required this.id,
@@ -18,6 +21,8 @@ class TaskEntity extends Equatable {
     required this.createdAt,
     required this.listId,
     required this.userId,
+    required this.priority,
+    required this.progress,
 
   });
 
@@ -25,19 +30,12 @@ class TaskEntity extends Equatable {
   List<Object?> get props => [
 
     id,
-
     title,
-
     description,
-
     isCompleted,
-
     createdAt,
-
     listId,
-
     userId,
-
   ];
 
 }

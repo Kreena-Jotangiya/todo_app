@@ -129,12 +129,12 @@ class ProfileScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  // gradient: LinearGradient(
-                  //   colors: [
-                  //     backgroundColor.AppColors.primaryButton,
-                  //     backgroundColor.AppColors.secondaryButton,
-                  //   ],
-                  // ),
+                  gradient: LinearGradient(
+                    colors: [
+                      backgroundColor.AppColors.primaryButton,
+                      backgroundColor.AppColors.secondaryButton,
+                    ],
+                  ),
                 ),
                 child: const CircleAvatar(
                   radius: 50,

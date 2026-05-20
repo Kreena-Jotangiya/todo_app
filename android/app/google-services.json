@@ -12,7 +12,20 @@
           "package_name": "com.example.todo_app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "229520537007-4oi4rnlehtajb0f9ep3da6s71s0spofa.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.todo_app",
+            "certificate_hash": "d4cea98e4fa57fc2e065048bff1b98c194403996"
+          }
+        },
+        {
+          "client_id": "229520537007-koe3iu8p2iv9fe7cl9qf9bheah4h56h1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBH_SB9NDhJAMwBQAn7aDCdoG5GigNWfSY"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "229520537007-koe3iu8p2iv9fe7cl9qf9bheah4h56h1.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "229520537007-am6bv4va31dc2drouvrqrpl1itf8v2ms.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.todoApp"
+              }
+            }
+          ]
         }
       }
     }
