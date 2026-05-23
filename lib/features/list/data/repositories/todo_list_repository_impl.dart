@@ -1,12 +1,16 @@
 import 'package:todo_app/features/list/data/repositories/todo_list_repository.dart';
+
 import '../../domain/entities/todo_list_entity.dart';
+
 import '../datasource/todo_list_remote_datasource.dart';
+
 import '../models/todo_list_model.dart';
 
-class TodoListRepositoryImpl
-    implements TodoListRepository {
+class TodoListRepositoryImpl implements TodoListRepository {
 
-  final TodoListRemoteDatasource remoteDatasource;
+  final TodoListRemoteDatasource
+  remoteDatasource;
+
   TodoListRepositoryImpl({
     required this.remoteDatasource,
   });
@@ -17,10 +21,13 @@ class TodoListRepositoryImpl
       ) async {
 
     final model = TodoListModel(
+
       id: todoList.id,
       title: todoList.title,
       createdAt: todoList.createdAt,
       userId: todoList.userId,
+      totalTasks: todoList.totalTasks,
+      completedTasks: todoList.completedTasks,
     );
 
     await remoteDatasource
@@ -53,8 +60,11 @@ class TodoListRepositoryImpl
       title: todoList.title,
       createdAt: todoList.createdAt,
       userId: todoList.userId,
-
+      totalTasks: todoList.totalTasks,
+      completedTasks: todoList.completedTasks,
     );
-    await remoteDatasource.renameList(model);
+
+    await remoteDatasource
+        .renameList(model);
   }
 }

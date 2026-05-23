@@ -6,12 +6,16 @@ class TodoListEntity extends Equatable {
   final String title;
   final DateTime createdAt;
   final String userId;
+  final int totalTasks;
+  final int completedTasks;
 
-  const TodoListEntity({
+  TodoListEntity({
     required this.id,
     required this.title,
     required this.createdAt,
     required this.userId,
+    this.totalTasks = 0,
+    this.completedTasks = 0,
   });
 
   @override
@@ -21,5 +25,4 @@ class TodoListEntity extends Equatable {
     createdAt,
     userId,
   ];
-
 }

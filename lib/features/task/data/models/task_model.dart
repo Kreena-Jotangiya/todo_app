@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../../domain/entities/task_entity.dart';
 
 class TaskModel extends TaskEntity {
@@ -21,7 +20,6 @@ class TaskModel extends TaskEntity {
       ) {
 
     return TaskModel(
-
       id: json['id'],
       title: json['title'],
       description: json['description'],
@@ -31,9 +29,7 @@ class TaskModel extends TaskEntity {
       userId: json['userId'],
       priority: json['priority'] ?? "Medium",
       progress: (json['progress'] ?? 0).toDouble(),
-
     );
-
   }
 
   Map<String, dynamic> toJson() {

@@ -3,7 +3,9 @@ import '../../domain/repositories/task_repository.dart';
 import '../datasource/task_remote_datasource.dart';
 import '../models/task_model.dart';
 
-class TaskRepositoryImpl implements TaskRepository {
+class TaskRepositoryImpl
+    implements TaskRepository {
+
   final TaskRemoteDataSource remoteDataSource;
 
   TaskRepositoryImpl({
@@ -15,8 +17,7 @@ class TaskRepositoryImpl implements TaskRepository {
       TaskEntity task,
       ) async {
 
-    final taskModel = TaskModel(
-
+    final model = TaskModel(
       id: task.id,
       title: task.title,
       description: task.description,
@@ -29,13 +30,12 @@ class TaskRepositoryImpl implements TaskRepository {
     );
 
     await remoteDataSource.addTask(
-      taskModel,
+      model,
     );
   }
 
   @override
-  Future<List<TaskEntity>>
-  getTasks(
+  Future<List<TaskEntity>> getTasks(
       String listId,
       ) async {
 
@@ -49,8 +49,7 @@ class TaskRepositoryImpl implements TaskRepository {
       TaskEntity task,
       ) async {
 
-    final taskModel = TaskModel(
-
+    final model = TaskModel(
       id: task.id,
       title: task.title,
       description: task.description,
@@ -63,7 +62,7 @@ class TaskRepositoryImpl implements TaskRepository {
     );
 
     await remoteDataSource.updateTask(
-      taskModel,
+      model,
     );
   }
 
