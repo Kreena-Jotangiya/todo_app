@@ -21,12 +21,10 @@ class HomeScreen extends StatefulWidget {
   });
 
   @override
-  State<HomeScreen> createState() =>
-      _HomeScreenState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState
-    extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> {
 
   final listController =
   TextEditingController();
@@ -514,20 +512,16 @@ class _HomeScreenState
                         },
                       ),
 
-                      title: Text(
-                        todoList.title,
+                      title: Text(todoList.title,
 
-                        style:
-                        const TextStyle(
+                        style: const TextStyle(
                           fontSize: 18,
-                          fontWeight:
-                          FontWeight.bold,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
 
                       subtitle: Padding(
-                        padding:
-                        const EdgeInsets.only(
+                        padding: const EdgeInsets.only(
                           top: 8,
                         ),
 
@@ -537,7 +531,6 @@ class _HomeScreenState
                               .start,
 
                           children: [
-
                             LinearProgressIndicator(
                               value: progress,
                               minHeight: 8,
